@@ -1,0 +1,25 @@
+# Complete lifecycle test
+echo "1. Creating new academy..."
+curl -X POST http://localhost:8080/api/academies \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Lifecycle Test Academy", "location": "Test Location"}'
+
+echo -e "\n\n2. Getting all academies..."
+curl http://localhost:8080/api/academies
+
+echo -e "\n\n3. Updating academy (assuming ID 5)..."
+curl -X PUT http://localhost:8080/api/academies/5 \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Updated Lifecycle Academy"}'
+
+echo -e "\n\n4. Soft deleting academy..."
+curl -X DELETE http://localhost:8080/api/academies/5
+
+echo -e "\n\n5. Checking active academies (should not appear)..."
+curl http://localhost:8080/api/academies
+
+echo -e "\n\n6. Restoring academy..."
+curl -X PUT http://localhost:8080/api/academies/5/restore
+
+echo -e "\n\n7. Hard deleting academy..."
+curl -X DELETE http://localhost:8080/api/academies/5/hard

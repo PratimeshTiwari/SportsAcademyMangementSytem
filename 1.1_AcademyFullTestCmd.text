@@ -1,0 +1,135 @@
+1. CREATE - Add New Academies
+-----------------------------
+bash
+# Create first academy
+curl -X POST http://localhost:8080/api/academies \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Machaxi Whitefield", "location": "Whitefield, Bangalore"}'
+
+# Create second academy
+curl -X POST http://localhost:8080/api/academies \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Machaxi Koramangala", "location": "Koramangala"}'
+
+# Create academy without location
+curl -X POST http://localhost:8080/api/academies \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Machaxi HSR"}'
+
+# Test validation - missing name (should fail)
+curl -X POST http://localhost:8080/api/academies \
+  -H "Content-Type: application/json" \
+  -d '{"location": "Some Location"}'
+
+
+
+  2. READ - Get Academies
+  -----------------------------
+
+bash
+# Get all active academies (default)
+curl http://localhost:8080/api/academies
+
+# Get all academies including inactive ones
+curl http://localhost:8080/api/academies?include_inactive=true
+
+# Get specific academy (assuming ID 1)
+curl http://localhost:8080/api/academies/1
+
+# Get specific academy including inactive
+curl http://localhost:8080/api/academies/1?include_inactive=true
+
+# Try to get non-existent academy (should return 404)
+curl http://localhost:8080/api/academies/999
+
+
+3. UPDATE - Modify Academy
+-----------------------------
+
+bash
+# Update academy name
+curl -X PUT http://localhost:8080/api/academies/1 \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Machaxi Whitefield Updated"}'
+
+# Update location only
+curl -X PUT http://localhost:8080/api/academies/1 \
+  -H "Content-Type: application/json" \
+  -d '{"location": "New Whitefield Location"}'
+
+# Update multiple fields
+curl -X PUT http://localhost:8080/api/academies/2 \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Machaxi Koramangala Premium", "location": "Koramangala 4th Block"}'
+
+# Clear location (set to null)
+curl -X PUT http://localhost:8080/api/academies/3 \
+  -H "Content-Type: application/json" \
+  -d '{"location": null}'
+
+
+
+4. SOFT DELETE - Deactivate Academy
+-------------------------------------
+
+bash
+# Soft delete academy (set is_active = false)
+curl -X DELETE http://localhost:8080/api/academies/3
+
+# Verify it's gone from active list
+curl http://localhost:8080/api/academies
+
+# Verify it still exists in database
+curl http://localhost:8080/api/academies?include_inactive=true
+
+# Try to soft delete already inactive academy (should fail)
+curl -X DELETE http://localhost:8080/api/academies/3
+
+
+5. TEST INACTIVE ACADEMY OPERATIONS
+-------------------------------------
+
+bash
+# Try to update soft deleted academy (should fail)
+curl -X PUT http://localhost:8080/api/academies/3 \
+  -H "Content-Type: application/json" \
+  -d '{"name": "This should fail"}'
+
+# Try to get soft deleted academy without flag (should return 404)
+curl http://localhost:8080/api/academies/3
+
+# Get soft deleted academy with flag (should work)
+curl http://localhost:8080/api/academies/3?include_inactive=true
+
+
+6. RESTORE - Reactivate Academy
+--------------------------------
+bash
+# Restore soft deleted academy
+curl -X PUT http://localhost:8080/api/academies/3/restore
+
+# Verify it's active again
+curl http://localhost:8080/api/academies/3
+
+# Try to restore already active academy (should fail)
+curl -X PUT http://localhost:8080/api/academies/3/restore
+
+
+
+7. HARD DELETE - Permanent Removal
+-----------------------------------
+bash
+# Create a test academy to delete
+curl -X POST http://localhost:8080/api/academies \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Test Academy for Deletion", "location": "Test Location"}'
+
+# Assuming it has ID 4, hard delete it
+curl -X DELETE http://localhost:8080/api/academies/4/hard
+
+# Verify it's completely gone
+curl http://localhost:8080/api/academies/4?include_inactive=true
+
+# Try to hard delete academy with sports linked (should fail)
+# First, let's try with academy ID 1 (which has sports in sample data)
+curl -X DELETE http://localhost:8080/api/academies/1/hard

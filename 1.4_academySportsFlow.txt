@@ -1,0 +1,19 @@
+# 1. Check current sports for academy 1
+echo "Current sports for Machaxi Fiton:"
+curl http://localhost:8080/api/academy-sports/academies/1/sports
+
+# 2. Add a new sport to academy
+echo -e "\n\nLinking Basketball to Machaxi Fiton:"
+curl -X POST http://localhost:8080/api/academy-sports/academies/1/sports/5
+
+# 3. Verify the link
+echo -e "\n\nChecking the link:"
+curl http://localhost:8080/api/academy-sports/academies/1/sports/5/check
+
+# 4. Get updated sports list
+echo -e "\n\nUpdated sports list:"
+curl http://localhost:8080/api/academy-sports/academies/1/sports
+
+# 5. Get all links summary
+echo -e "\n\nAll academy-sport links:"
+curl http://localhost:8080/api/academy-sports/links

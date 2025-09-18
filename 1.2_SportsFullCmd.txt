@@ -1,0 +1,67 @@
+🧪 Test Commands for Sports
+1. CREATE Sports
+bash
+# Create new sports
+curl -X POST http://localhost:8080/api/sports \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Football"}'
+
+curl -X POST http://localhost:8080/api/sports \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Basketball"}'
+
+curl -X POST http://localhost:8080/api/sports \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Tennis"}'
+
+# Try to create duplicate sport (should fail)
+curl -X POST http://localhost:8080/api/sports \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Badminton"}'
+
+# Test validation - missing name (should fail)
+curl -X POST http://localhost:8080/api/sports \
+  -H "Content-Type: application/json" \
+  -d '{}'
+2. READ Sports
+bash
+# Get all sports
+curl http://localhost:8080/api/sports
+
+# Get specific sport
+curl http://localhost:8080/api/sports/1
+curl http://localhost:8080/api/sports/2
+
+# Try to get non-existent sport
+curl http://localhost:8080/api/sports/999
+3. UPDATE Sports
+bash
+# Update sport name
+curl -X PUT http://localhost:8080/api/sports/4 \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Soccer"}'
+
+# Try to update to duplicate name (should fail)
+curl -X PUT http://localhost:8080/api/sports/4 \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Swimming"}'
+4. DELETE Sports
+bash
+# Try to delete sport that has academies linked (should fail)
+curl -X DELETE http://localhost:8080/api/sports/1
+
+# Delete a sport with no links (assuming Football has no links)
+curl -X DELETE http://localhost:8080/api/sports/4
+
+# Try to delete non-existent sport
+curl -X DELETE http://localhost:8080/api/sports/999
+5. Get Academies by Sport
+bash
+# Get all academies offering Badminton (ID: 1)
+curl http://localhost:8080/api/sports/1/academies
+
+# Get all academies offering Swimming (ID: 2)
+curl http://localhost:8080/api/sports/2/academies
+
+# Try with non-existent sport
+curl http://localhost:8080/api/sports/999/academies
